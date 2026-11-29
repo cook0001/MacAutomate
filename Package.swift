@@ -24,9 +24,6 @@ let package = Package(
         .target(
             name: "PowerAutomateCore",
             dependencies: [],
-            swiftSettings: [
-                .swiftLanguageMode(.v5)
-            ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("ApplicationServices"),
@@ -47,9 +44,6 @@ let package = Package(
         .executableTarget(
             name: "PowerAutomateApp",
             dependencies: ["PowerAutomateCore"],
-            swiftSettings: [
-                .swiftLanguageMode(.v5)
-            ],
             linkerSettings: [
                 .linkedFramework("SwiftUI"),
                 .linkedFramework("AppKit"),
@@ -60,17 +54,12 @@ let package = Package(
         ),
         .executableTarget(
             name: "PowerAutomateCLI",
-            dependencies: ["PowerAutomateCore"],
-            swiftSettings: [
-                .swiftLanguageMode(.v5)
-            ]
+            dependencies: ["PowerAutomateCore"]
         ),
         .testTarget(
             name: "PowerAutomateCoreTests",
-            dependencies: ["PowerAutomateCore"],
-            swiftSettings: [
-                .swiftLanguageMode(.v5)
-            ]
+            dependencies: ["PowerAutomateCore"]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
