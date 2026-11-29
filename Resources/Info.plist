@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>MacAutomate</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.macautomate.desktop</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Mac Automate</string>
+    <key>CFBundleDisplayName</key>
+    <string>Mac Automate</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>15.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Mac Automate uses Apple Events to automate Safari, Chrome, Mail, Outlook, Finder, Notes, Messages, and AppleScript actions.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>Mac Automate captures screen regions for OCR, image matching, and AI visual target detection.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Mac Automate accesses Apple Calendar to read and create calendar events in flows.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Mac Automate accesses Apple Calendar to read and create calendar events in flows.</string>
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>Mac Automate accesses Apple Reminders to list and create reminder tasks in flows.</string>
+    <key>NSRemindersUsageDescription</key>
+    <string>Mac Automate accesses Apple Reminders to list and create reminder tasks in flows.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Mac Automate uses Apple Speech Recognition to transcribe audio files in flows.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>padflow</string>
+                <string>robin</string>
+            </array>
+            <key>CFBundleTypeName</key>
+            <string>Mac Automate Flow</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+        </dict>
+    </array>
+</dict>
+</plist>

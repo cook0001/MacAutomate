@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Swift Test & Universal Build (macOS 15)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate shell scripts and property lists
+        run: |
+          zsh -n scripts/build-app.sh
+          plutil -lint Resources/Info.plist
+          plutil -lint Resources/PowerAutomate.entitlements
+
+      - name: Run Swift test suite
+        run: swift test
+
+      - name: Verify universal release build and E2E flow
+        run: |
+          swift build -c release --arch arm64 --arch x86_64
+          BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+          lipo -archs "$BIN_DIR/MacAutomate"
+          lipo -archs "$BIN_DIR/macautomate-cli"
+          "$BIN_DIR/macautomate-cli" validate Examples/EndToEndSelfTest.padflow
+          "$BIN_DIR/macautomate-cli" run Examples/EndToEndSelfTest.padflow --input RunLabel=CI --json

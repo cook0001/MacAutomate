@@ -1,0 +1,1021 @@
+{
+  "id": "E2E00001-0000-4000-8000-000000000001",
+  "name": "End-to-End Platform Verification",
+  "description": "Self-validating end-to-end test flow covering expressions, control flow, subflows, lists, DataTables, custom objects, text/regex, AES/SHA crypto, files, CSV, XML/XPath, ZIP, Excel (.xlsx), parameterized SQLite transactions, persistent Terminal, JavaScriptCore, and error handling.",
+  "categoryTag": "Verification",
+  "executionDelayMs": 0,
+  "inputVariables": [
+    {
+      "id": "E2E10001-0000-4000-8000-000000000001",
+      "name": "RunLabel",
+      "externalName": "RunLabel",
+      "direction": "input",
+      "dataType": "Text",
+      "defaultValue": "E2E",
+      "description": "Prefix used for the temporary test workspace folder.",
+      "isSensitive": false
+    },
+    {
+      "id": "E2E10002-0000-4000-8000-000000000002",
+      "name": "KeepArtifacts",
+      "externalName": "KeepArtifacts",
+      "direction": "input",
+      "dataType": "Boolean",
+      "defaultValue": "False",
+      "description": "Keep the temporary folder after the flow finishes for manual inspection.",
+      "isSensitive": false
+    }
+  ],
+  "outputVariables": [
+    {
+      "id": "E2E20001-0000-4000-8000-000000000001",
+      "name": "OverallStatus",
+      "externalName": "OverallStatus",
+      "direction": "output",
+      "dataType": "Text",
+      "defaultValue": "PENDING",
+      "description": "Final PASS/FAIL verdict with check counts.",
+      "isSensitive": false
+    },
+    {
+      "id": "E2E20002-0000-4000-8000-000000000002",
+      "name": "PassedChecks",
+      "externalName": "PassedChecks",
+      "direction": "output",
+      "dataType": "Number",
+      "defaultValue": "0",
+      "description": "Number of assertions that passed.",
+      "isSensitive": false
+    },
+    {
+      "id": "E2E20003-0000-4000-8000-000000000003",
+      "name": "TotalChecks",
+      "externalName": "TotalChecks",
+      "direction": "output",
+      "dataType": "Number",
+      "defaultValue": "0",
+      "description": "Total number of assertions executed.",
+      "isSensitive": false
+    },
+    {
+      "id": "E2E20004-0000-4000-8000-000000000004",
+      "name": "SummaryReport",
+      "externalName": "SummaryReport",
+      "direction": "output",
+      "dataType": "Text",
+      "defaultValue": "",
+      "description": "Line-by-line pass/fail summary of every check.",
+      "isSensitive": false
+    }
+  ],
+  "subflows": [
+    {
+      "id": "E2E30001-0000-4000-8000-000000000001",
+      "name": "Main",
+      "steps": [
+        {
+          "actionId": "flow.region",
+          "parameters": { "Name": "1. Workspace Setup" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "0" },
+          "outputVariables": { "Variable": "PassedChecks" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "0" },
+          "outputVariables": { "Variable": "TotalChecks" }
+        },
+        {
+          "actionId": "variables.create_list",
+          "parameters": { "InitialItems": "" },
+          "outputVariables": { "List": "ReportLines" }
+        },
+        {
+          "actionId": "folder.get_special",
+          "parameters": { "SpecialFolder": "Temporary" },
+          "outputVariables": { "SpecialFolderPath": "TempRoot" }
+        },
+        {
+          "actionId": "datetime.current",
+          "parameters": { "TimeZone": "Current date and time" },
+          "outputVariables": { "CurrentDateTime": "NowDT" }
+        },
+        {
+          "actionId": "text.from_datetime",
+          "parameters": { "DateTime": "%NowDT%", "Format": "yyyyMMdd_HHmmss" },
+          "outputVariables": { "FormattedDateTime": "Stamp" }
+        },
+        {
+          "actionId": "folder.create",
+          "parameters": { "ParentFolder": "%TempRoot%", "FolderName": "MacAutomate_%RunLabel%_%Stamp%" },
+          "outputVariables": { "NewFolder": "WorkDir" }
+        },
+        {
+          "actionId": "flow.log_message",
+          "parameters": { "Message": "Starting end-to-end verification in %WorkDir%", "Severity": "Info" }
+        },
+        {
+          "actionId": "flow.end_region"
+        },
+        {
+          "actionId": "flow.region",
+          "parameters": { "Name": "2. Run Verification Suites" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestControlAndExpressions" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestCollectionsAndData" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestTextAndCrypto" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestFilesXMLAndZip" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestExcelXLSX" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestSQLiteDatabase" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestTerminalAndScripting" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "TestErrorHandling" }
+        },
+        {
+          "actionId": "flow.end_region"
+        },
+        {
+          "actionId": "flow.region",
+          "parameters": { "Name": "3. Cleanup & Verdict" }
+        },
+        {
+          "actionId": "conditionals.if",
+          "parameters": { "FirstOperand": "%KeepArtifacts%", "Operator": "Equal to (=)", "SecondOperand": "%False%" }
+        },
+        {
+          "actionId": "folder.delete",
+          "parameters": { "FolderPath": "%WorkDir%", "MoveToTrash": "False" }
+        },
+        {
+          "actionId": "conditionals.end"
+        },
+        {
+          "actionId": "text.join",
+          "parameters": { "List": "%ReportLines%", "Delimiter": "\n" },
+          "outputVariables": { "JoinedText": "SummaryReport" }
+        },
+        {
+          "actionId": "conditionals.if",
+          "parameters": { "FirstOperand": "%PassedChecks%", "Operator": "Equal to (=)", "SecondOperand": "%TotalChecks%" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "PASS (%PassedChecks%/%TotalChecks%)" },
+          "outputVariables": { "Variable": "OverallStatus" }
+        },
+        {
+          "actionId": "flow.log_message",
+          "parameters": { "Message": "End-to-end verification succeeded: %OverallStatus%", "Severity": "Success" }
+        },
+        {
+          "actionId": "conditionals.else"
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "FAIL (%PassedChecks%/%TotalChecks%)" },
+          "outputVariables": { "Variable": "OverallStatus" }
+        },
+        {
+          "actionId": "flow.stop",
+          "parameters": { "Result": "With error message", "ErrorMessage": "End-to-end verification failed: %OverallStatus%" }
+        },
+        {
+          "actionId": "conditionals.end"
+        },
+        {
+          "actionId": "flow.end_region"
+        }
+      ]
+    },
+    {
+      "id": "E2E30002-0000-4000-8000-000000000002",
+      "name": "AssertCheck",
+      "steps": [
+        {
+          "actionId": "variables.increase",
+          "parameters": { "VariableName": "TotalChecks", "Value": "1" }
+        },
+        {
+          "actionId": "conditionals.if",
+          "parameters": { "FirstOperand": "%CheckActual%", "Operator": "Equal to (=)", "SecondOperand": "%CheckExpected%" }
+        },
+        {
+          "actionId": "variables.increase",
+          "parameters": { "VariableName": "PassedChecks", "Value": "1" }
+        },
+        {
+          "actionId": "variables.add_to_list",
+          "parameters": { "Item": "[PASS] %CheckName% = %CheckActual%", "List": "%ReportLines%" }
+        },
+        {
+          "actionId": "flow.log_message",
+          "parameters": { "Message": "[PASS] %CheckName% = %CheckActual%", "Severity": "Success" }
+        },
+        {
+          "actionId": "conditionals.else"
+        },
+        {
+          "actionId": "variables.add_to_list",
+          "parameters": { "Item": "[FAIL] %CheckName%: expected '%CheckExpected%', got '%CheckActual%'", "List": "%ReportLines%" }
+        },
+        {
+          "actionId": "flow.log_message",
+          "parameters": { "Message": "[FAIL] %CheckName%: expected '%CheckExpected%', got '%CheckActual%'", "Severity": "Error" }
+        },
+        {
+          "actionId": "conditionals.end"
+        }
+      ]
+    },
+    {
+      "id": "E2E30003-0000-4000-8000-000000000003",
+      "name": "TestControlAndExpressions",
+      "steps": [
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%17 % 5%" },
+          "outputVariables": { "Variable": "ModResult" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%false AND (1 / 0 = 0)%" },
+          "outputVariables": { "Variable": "ShortCircuit" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%'PowerAutomate'[0:5]%" },
+          "outputVariables": { "Variable": "Sliced" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "0" },
+          "outputVariables": { "Variable": "OddSum" }
+        },
+        {
+          "actionId": "loops.loop",
+          "parameters": { "StartIndex": "1", "EndIndex": "10", "Increment": "1" },
+          "outputVariables": { "LoopIndex": "Idx" }
+        },
+        {
+          "actionId": "conditionals.if",
+          "parameters": { "FirstOperand": "%Idx%", "Operator": "Equal to (=)", "SecondOperand": "7" }
+        },
+        {
+          "actionId": "loops.exit"
+        },
+        {
+          "actionId": "conditionals.end"
+        },
+        {
+          "actionId": "conditionals.if",
+          "parameters": { "FirstOperand": "%Idx % 2%", "Operator": "Equal to (=)", "SecondOperand": "0" }
+        },
+        {
+          "actionId": "loops.next"
+        },
+        {
+          "actionId": "conditionals.end"
+        },
+        {
+          "actionId": "variables.increase",
+          "parameters": { "VariableName": "OddSum", "Value": "%Idx%" }
+        },
+        {
+          "actionId": "loops.end"
+        },
+        {
+          "actionId": "conditionals.switch",
+          "parameters": { "ValueToCheck": "%OddSum%" }
+        },
+        {
+          "actionId": "conditionals.case",
+          "parameters": { "Operator": "Equal to (=)", "Value": "9" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "matched_9" },
+          "outputVariables": { "Variable": "SwitchBranch" }
+        },
+        {
+          "actionId": "conditionals.default_case"
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "unexpected" },
+          "outputVariables": { "Variable": "SwitchBranch" }
+        },
+        {
+          "actionId": "conditionals.end_switch"
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "Expressions/Control/Loops/Switch" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%ModResult%|%ShortCircuit%|%Sliced%|%SwitchBranch%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "2|False|Power|matched_9" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30004-0000-4000-8000-000000000004",
+      "name": "TestCollectionsAndData",
+      "steps": [
+        {
+          "actionId": "variables.create_list",
+          "parameters": { "InitialItems": "Apple,Banana,Cherry" },
+          "outputVariables": { "List": "FruitsA" }
+        },
+        {
+          "actionId": "variables.create_list",
+          "parameters": { "InitialItems": "banana,Date" },
+          "outputVariables": { "List": "FruitsB" }
+        },
+        {
+          "actionId": "variables.subtract_lists",
+          "parameters": { "FirstList": "%FruitsA%", "SecondList": "%FruitsB%", "IgnoreCase": "True" },
+          "outputVariables": { "ListDifference": "FruitDiff" }
+        },
+        {
+          "actionId": "variables.find_common_items",
+          "parameters": { "FirstList": "%FruitsA%", "SecondList": "%FruitsB%", "IgnoreCase": "True" },
+          "outputVariables": { "CommonItems": "FruitCommon" }
+        },
+        {
+          "actionId": "variables.set_list_item",
+          "parameters": { "List": "%FruitsA%", "Index": "1", "Value": "Blueberry" }
+        },
+        {
+          "actionId": "variables.filter_list",
+          "parameters": { "List": "%FruitsA%", "Operator": "Starts with", "Value": "B" },
+          "outputVariables": { "FilteredList": "FruitBOnly" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "List operations" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%FruitDiff.Count%|%FruitCommon[0]%|%FruitBOnly[0]%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "2|Banana|Blueberry" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        },
+        {
+          "actionId": "variables.create_datatable",
+          "parameters": { "Columns": "Name,Score", "RowsJSON": "[[\"Beta\",20],[\"Alpha\",10],[\"Alpha\",10],[\"\",\"\"]]" },
+          "outputVariables": { "DataTable": "Scores" }
+        },
+        {
+          "actionId": "variables.delete_empty_rows",
+          "parameters": { "DataTable": "%Scores%" }
+        },
+        {
+          "actionId": "variables.delete_duplicate_rows",
+          "parameters": { "DataTable": "%Scores%", "IgnoreCase": "False" }
+        },
+        {
+          "actionId": "variables.sort_datatable",
+          "parameters": { "DataTable": "%Scores%", "Column": "Score", "SortOrder": "Ascending" }
+        },
+        {
+          "actionId": "variables.insert_column",
+          "parameters": { "DataTable": "%Scores%", "ColumnName": "Status", "Location": "End of data table", "DefaultValue": "Active" }
+        },
+        {
+          "actionId": "variables.filter_datatable",
+          "parameters": { "DataTable": "%Scores%", "Column": "Score", "Operator": "Greater than (>)", "Value": "15" },
+          "outputVariables": { "FilteredTable": "TopScores" }
+        },
+        {
+          "actionId": "variables.retrieve_column",
+          "parameters": { "DataTable": "%Scores%", "Column": "Name" },
+          "outputVariables": { "ColumnValues": "SortedNames" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "" },
+          "outputVariables": { "Variable": "RowTrace" }
+        },
+        {
+          "actionId": "loops.for_each",
+          "parameters": { "ValueToIterate": "%Scores%" },
+          "outputVariables": { "CurrentItem": "Row" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%RowTrace%%Row['Name']%=%Row[1]%," },
+          "outputVariables": { "Variable": "RowTrace" }
+        },
+        {
+          "actionId": "loops.end"
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "DataTable & PADDataRow" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%TopScores.RowsCount%|%SortedNames[0]%|%RowTrace%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "1|Alpha|Alpha=10,Beta=20," },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        },
+        {
+          "actionId": "variables.create_object",
+          "parameters": { "InitialJSON": "{\"env\":\"prod\",\"dropMe\":1,\"ver\":1}" },
+          "outputVariables": { "CustomObject": "ObjA" }
+        },
+        {
+          "actionId": "variables.remove_property",
+          "parameters": { "CustomObject": "%ObjA%", "PropertyName": "dropMe" }
+        },
+        {
+          "actionId": "variables.create_object",
+          "parameters": { "InitialJSON": "{\"ver\":2,\"ready\":true}" },
+          "outputVariables": { "CustomObject": "ObjB" }
+        },
+        {
+          "actionId": "variables.merge_objects",
+          "parameters": { "FirstObject": "%ObjA%", "SecondObject": "%ObjB%" },
+          "outputVariables": { "MergedObject": "ObjMerged" }
+        },
+        {
+          "actionId": "variables.object_to_json",
+          "parameters": { "CustomObject": "%ObjMerged%", "PrettyPrint": "False" },
+          "outputVariables": { "JSON": "ObjJSON" }
+        },
+        {
+          "actionId": "variables.json_to_object",
+          "parameters": { "JSON": "%ObjJSON%" },
+          "outputVariables": { "CustomObject": "ObjRoundTrip" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "Custom Object & JSON" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%ObjRoundTrip.env%|%ObjRoundTrip.ver%|%ObjRoundTrip.ready%|%ObjRoundTrip.dropMe%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "prod|2|True|" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30005-0000-4000-8000-000000000005",
+      "name": "TestTextAndCrypto",
+      "steps": [
+        {
+          "actionId": "text.crop",
+          "parameters": { "Text": "Order=[INV-2048] Paid", "Mode": "Get text between two flags", "StartFlag": "[", "EndFlag": "]", "IgnoreCase": "False" },
+          "outputVariables": { "CroppedText": "InvoiceCode", "IsFlagFound": "CropFound" }
+        },
+        {
+          "actionId": "text.parse",
+          "parameters": { "Text": "Invoice %InvoiceCode%", "TextToFind": "[0-9]+", "IsRegEx": "True", "FirstOccurrenceOnly": "True", "IgnoreCase": "False" },
+          "outputVariables": { "Match": "InvoiceNum" }
+        },
+        {
+          "actionId": "text.replace",
+          "parameters": { "Text": "  mac automate  ", "TextToFind": "automate", "ReplaceWith": "PAD", "IsRegEx": "False", "IgnoreCase": "True" },
+          "outputVariables": { "Replaced": "ReplacedText" }
+        },
+        {
+          "actionId": "text.trim",
+          "parameters": { "Text": "%ReplacedText%", "TrimMode": "Both ends" },
+          "outputVariables": { "TrimmedText": "TrimmedVal" }
+        },
+        {
+          "actionId": "text.change_case",
+          "parameters": { "Text": "%TrimmedVal%", "CaseType": "Upper case" },
+          "outputVariables": { "Text": "UpperVal" }
+        },
+        {
+          "actionId": "crypto.encrypt_text",
+          "parameters": { "Text": "Secret-%InvoiceCode%", "Key": "E2E-Test-Key-2026" },
+          "outputVariables": { "EncryptedText": "CipherB64" }
+        },
+        {
+          "actionId": "crypto.decrypt_text",
+          "parameters": { "EncryptedText": "%CipherB64%", "Key": "E2E-Test-Key-2026" },
+          "outputVariables": { "DecryptedText": "PlainAgain" }
+        },
+        {
+          "actionId": "crypto.hash_text",
+          "parameters": { "Algorithm": "SHA256", "Text": "abc" },
+          "outputVariables": { "HashedText": "ShaAbc" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "Text crop/regex & AES/SHA256" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%CropFound%|%InvoiceNum%|%UpperVal%|%PlainAgain%|%ShaAbc.Length%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "True|2048|MAC PAD|Secret-INV-2048|64" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30006-0000-4000-8000-000000000006",
+      "name": "TestFilesXMLAndZip",
+      "steps": [
+        {
+          "actionId": "file.write_text",
+          "parameters": { "FilePath": "%WorkDir%/hello.txt", "TextToWrite": "Line1\nLine2", "AppendNewLine": "False", "IfFileExists": "Overwrite existing content" }
+        },
+        {
+          "actionId": "conditionals.if_file_exists",
+          "parameters": { "Condition": "Exists", "FilePath": "%WorkDir%/hello.txt" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "yes" },
+          "outputVariables": { "Variable": "FilePresent" }
+        },
+        {
+          "actionId": "conditionals.else"
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "no" },
+          "outputVariables": { "Variable": "FilePresent" }
+        },
+        {
+          "actionId": "conditionals.end"
+        },
+        {
+          "actionId": "file.to_base64",
+          "parameters": { "FilePath": "%WorkDir%/hello.txt" },
+          "outputVariables": { "Base64Text": "FileB64" }
+        },
+        {
+          "actionId": "file.from_base64",
+          "parameters": { "Base64Text": "%FileB64%", "FilePath": "%WorkDir%/hello_decoded.txt" }
+        },
+        {
+          "actionId": "file.read_text",
+          "parameters": { "FilePath": "%WorkDir%/hello_decoded.txt", "StoreContentAs": "List (each line is a list item)" },
+          "outputVariables": { "FileContents": "DecodedLines" }
+        },
+        {
+          "actionId": "file.write_csv",
+          "parameters": { "VariableToWrite": "%Scores%", "FilePath": "%WorkDir%/scores.csv", "Delimiter": ",", "IncludeHeaders": "True", "IfFileExists": "Overwrite" }
+        },
+        {
+          "actionId": "file.read_csv",
+          "parameters": { "FilePath": "%WorkDir%/scores.csv", "Delimiter": ",", "FirstLineContainsColumnNames": "True", "TrimFields": "True" },
+          "outputVariables": { "CSVTable": "ReadCSV" }
+        },
+        {
+          "actionId": "xml.write_file",
+          "parameters": { "XmlDocument": "<catalog><book id=\"10\"><title>Draft</title></book></catalog>", "FilePath": "%WorkDir%/books.xml" }
+        },
+        {
+          "actionId": "xml.read_file",
+          "parameters": { "FilePath": "%WorkDir%/books.xml" },
+          "outputVariables": { "XmlDocument": "BookXML" }
+        },
+        {
+          "actionId": "xml.set_value",
+          "parameters": { "XmlDocument": "%BookXML%", "XPath": "//book/title", "Value": "Mac Automate Guide" },
+          "outputVariables": { "UpdatedXml": "BookXML" }
+        },
+        {
+          "actionId": "xml.set_attribute",
+          "parameters": { "XmlDocument": "%BookXML%", "XPath": "//book", "AttributeName": "edition", "AttributeValue": "2" },
+          "outputVariables": { "UpdatedXml": "BookXML" }
+        },
+        {
+          "actionId": "xml.get_value",
+          "parameters": { "XmlDocument": "%BookXML%", "XPath": "//book/title" },
+          "outputVariables": { "ElementValue": "XmlTitle" }
+        },
+        {
+          "actionId": "xml.get_attribute",
+          "parameters": { "XmlDocument": "%BookXML%", "XPath": "//book", "AttributeName": "edition" },
+          "outputVariables": { "AttributeValue": "XmlEdition" }
+        },
+        {
+          "actionId": "compression.zip",
+          "parameters": { "ArchivePath": "%WorkDir%/bundle.zip", "SourcePaths": "%WorkDir%/hello.txt" }
+        },
+        {
+          "actionId": "compression.unzip",
+          "parameters": { "ArchivePath": "%WorkDir%/bundle.zip", "DestinationFolder": "%WorkDir%/unzipped" }
+        },
+        {
+          "actionId": "file.read_text",
+          "parameters": { "FilePath": "%WorkDir%/unzipped/hello.txt", "StoreContentAs": "Single text value" },
+          "outputVariables": { "FileContents": "UnzippedText" }
+        },
+        {
+          "actionId": "text.parse",
+          "parameters": { "Text": "%UnzippedText%", "TextToFind": "Line2", "IsRegEx": "False", "FirstOccurrenceOnly": "True", "IgnoreCase": "False" },
+          "outputVariables": { "Match": "UnzippedMatch" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "Files, Base64, CSV, XML & ZIP" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%FilePresent%|%DecodedLines.Count%|%ReadCSV[1]['Name']%|%XmlTitle%|%XmlEdition%|%UnzippedMatch%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "yes|2|Beta|Mac Automate Guide|2|Line2" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30007-0000-4000-8000-000000000007",
+      "name": "TestExcelXLSX",
+      "steps": [
+        {
+          "actionId": "excel.launch",
+          "parameters": { "LaunchMode": "With a blank document" },
+          "outputVariables": { "ExcelInstance": "WB" }
+        },
+        {
+          "actionId": "excel.write",
+          "parameters": { "ExcelInstance": "%WB%", "ValueToWrite": "Item", "Column": "A", "Row": "1" }
+        },
+        {
+          "actionId": "excel.write",
+          "parameters": { "ExcelInstance": "%WB%", "ValueToWrite": "Widget", "Column": "A", "Row": "2" }
+        },
+        {
+          "actionId": "excel.write",
+          "parameters": { "ExcelInstance": "%WB%", "ValueToWrite": "99", "Column": "B", "Row": "2" }
+        },
+        {
+          "actionId": "excel.add_worksheet",
+          "parameters": { "ExcelInstance": "%WB%", "Name": "Summary" }
+        },
+        {
+          "actionId": "excel.write",
+          "parameters": { "ExcelInstance": "%WB%", "ValueToWrite": "GrandTotal", "Column": "1", "Row": "1" }
+        },
+        {
+          "actionId": "excel.save",
+          "parameters": { "ExcelInstance": "%WB%", "SaveMode": "Save document as", "DocumentPath": "%WorkDir%/e2e.xlsx" }
+        },
+        {
+          "actionId": "excel.close",
+          "parameters": { "ExcelInstance": "%WB%", "BeforeClosing": "Do not save document" }
+        },
+        {
+          "actionId": "excel.launch",
+          "parameters": { "LaunchMode": "And open the following document", "DocumentPath": "%WorkDir%/e2e.xlsx" },
+          "outputVariables": { "ExcelInstance": "WB2" }
+        },
+        {
+          "actionId": "excel.set_active_worksheet",
+          "parameters": { "ExcelInstance": "%WB2%", "NameOrIndex": "Sheet1" }
+        },
+        {
+          "actionId": "excel.get_first_free",
+          "parameters": { "ExcelInstance": "%WB2%" },
+          "outputVariables": { "FirstFreeColumn": "FreeCol", "FirstFreeRow": "FreeRow" }
+        },
+        {
+          "actionId": "excel.read",
+          "parameters": { "ExcelInstance": "%WB2%", "RetrieveMode": "The value of a single cell", "StartColumn": "B", "StartRow": "2", "FirstLineHeaders": "False" },
+          "outputVariables": { "ExcelData": "CellB2" }
+        },
+        {
+          "actionId": "excel.set_active_worksheet",
+          "parameters": { "ExcelInstance": "%WB2%", "NameOrIndex": "Summary" }
+        },
+        {
+          "actionId": "excel.read",
+          "parameters": { "ExcelInstance": "%WB2%", "RetrieveMode": "The value of a single cell", "StartColumn": "A", "StartRow": "1", "FirstLineHeaders": "False" },
+          "outputVariables": { "ExcelData": "SummaryA1" }
+        },
+        {
+          "actionId": "excel.close",
+          "parameters": { "ExcelInstance": "%WB2%", "BeforeClosing": "Do not save document" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "Excel (.xlsx) multi-sheet round-trip" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%FreeCol%|%FreeRow%|%CellB2%|%SummaryA1%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "3|3|99|GrandTotal" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30008-0000-4000-8000-000000000008",
+      "name": "TestSQLiteDatabase",
+      "steps": [
+        {
+          "actionId": "db.open_sqlite",
+          "parameters": { "DatabasePath": "%WorkDir%/e2e.sqlite" },
+          "outputVariables": { "SQLConnection": "DB" }
+        },
+        {
+          "actionId": "db.execute_sql",
+          "parameters": { "SQLConnection": "%DB%", "SQLStatement": "CREATE TABLE items (id INTEGER PRIMARY KEY, label TEXT, qty INTEGER);" }
+        },
+        {
+          "actionId": "db.transaction",
+          "parameters": { "SQLConnection": "%DB%", "Operation": "Begin" }
+        },
+        {
+          "actionId": "db.execute_sql",
+          "parameters": { "SQLConnection": "%DB%", "SQLStatement": "INSERT INTO items (label, qty) VALUES (?, ?);", "ParametersJSON": "[\"should_rollback\", 999]" }
+        },
+        {
+          "actionId": "db.transaction",
+          "parameters": { "SQLConnection": "%DB%", "Operation": "Rollback" }
+        },
+        {
+          "actionId": "db.transaction",
+          "parameters": { "SQLConnection": "%DB%", "Operation": "Begin" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "O'Reilly'; DROP TABLE items; --" },
+          "outputVariables": { "Variable": "InjectPayload" }
+        },
+        {
+          "actionId": "variables.create_list",
+          "parameters": { "InitialItems": "" },
+          "outputVariables": { "List": "InsertArgs" }
+        },
+        {
+          "actionId": "variables.add_to_list",
+          "parameters": { "Item": "%InjectPayload%", "List": "%InsertArgs%" }
+        },
+        {
+          "actionId": "variables.add_to_list",
+          "parameters": { "Item": "42", "List": "%InsertArgs%" }
+        },
+        {
+          "actionId": "db.execute_sql",
+          "parameters": { "SQLConnection": "%DB%", "SQLStatement": "INSERT INTO items (label, qty) VALUES (?, ?);", "ParametersJSON": "%InsertArgs%" }
+        },
+        {
+          "actionId": "db.transaction",
+          "parameters": { "SQLConnection": "%DB%", "Operation": "Commit" }
+        },
+        {
+          "actionId": "db.execute_sql",
+          "parameters": { "SQLConnection": "%DB%", "SQLStatement": "SELECT label, qty FROM items WHERE qty = ?;", "ParametersJSON": "[42]" },
+          "outputVariables": { "QueryResult": "DBRows" }
+        },
+        {
+          "actionId": "db.close",
+          "parameters": { "SQLConnection": "%DB%" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "SQLite parameterized queries & transactions" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%DBRows.RowsCount%|%DBRows[0]['label']%|%DBRows[0]['qty']%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "1|O'Reilly'; DROP TABLE items; --|42" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30009-0000-4000-8000-000000000009",
+      "name": "TestTerminalAndScripting",
+      "steps": [
+        {
+          "actionId": "terminal.open",
+          "parameters": { "Mode": "Local Shell (/bin/zsh)", "WorkingDirectory": "%WorkDir%" },
+          "outputVariables": { "TerminalSession": "Term" }
+        },
+        {
+          "actionId": "terminal.run_command",
+          "parameters": { "TerminalSession": "%Term%", "Command": "mkdir -p nested_dir && cd nested_dir && export E2E_FLAG=persisted" },
+          "outputVariables": { "Output": "TermOut1", "ExitCode": "TermCode1" }
+        },
+        {
+          "actionId": "terminal.run_command",
+          "parameters": { "TerminalSession": "%Term%", "Command": "printf '%%s|%%s' \"$(basename \"$(pwd)\")\" \"$E2E_FLAG\"" },
+          "outputVariables": { "Output": "TermOut2", "ExitCode": "TermCode2" }
+        },
+        {
+          "actionId": "terminal.close",
+          "parameters": { "TerminalSession": "%Term%" }
+        },
+        {
+          "actionId": "scripting.javascript",
+          "parameters": { "Runtime": "JavaScriptCore", "Script": "[10, 20, 12].reduce((a, b) => a + b, 0)" },
+          "outputVariables": { "Output": "JSResult" }
+        },
+        {
+          "actionId": "scripting.shell",
+          "parameters": { "Shell": "/bin/zsh", "Script": "printf 'shell_ok'", "WorkingDirectory": "%WorkDir%" },
+          "outputVariables": { "StandardOutput": "ShellOut", "ExitCode": "ShellCode" }
+        },
+        {
+          "actionId": "system.get_system_info",
+          "outputVariables": { "SystemInfo": "SysInfo" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "Persistent Terminal, JSC & Shell" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%TermCode2%|%TermOut2.Trimmed%|%JSResult%|%ShellOut%|%SysInfo.HostName.IsEmpty%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "0|nested_dir|persisted|42|shell_ok|False" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    },
+    {
+      "id": "E2E30010-0000-4000-8000-000000000010",
+      "name": "TestErrorHandling",
+      "steps": [
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "no" },
+          "outputVariables": { "Variable": "BlockErrCaught" }
+        },
+        {
+          "actionId": "flow.on_block_error",
+          "parameters": {
+            "Name": "MissingFileGuard",
+            "Behavior": "Continue flow run",
+            "SetVariableName": "BlockErrCaught",
+            "SetVariableValue": "yes"
+          }
+        },
+        {
+          "actionId": "file.read_text",
+          "parameters": { "FilePath": "%WorkDir%/definitely_missing_file.txt", "StoreContentAs": "Single text value" },
+          "outputVariables": { "FileContents": "NeverRead" }
+        },
+        {
+          "actionId": "flow.end_block_error"
+        },
+        {
+          "actionId": "flow.get_last_error",
+          "outputVariables": { "LastError": "CapturedErr" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "unhandled" },
+          "outputVariables": { "Variable": "StepErrHandled" }
+        },
+        {
+          "actionId": "text.to_number",
+          "parameters": { "Text": "not_a_number" },
+          "outputVariables": { "Number": "BadNum" },
+          "onError": {
+            "policy": "Continue flow run",
+            "retryEnabled": false,
+            "continueMode": "Go to label",
+            "goToLabelName": "StepErrRecovered",
+            "setVariableName": "StepErrHandled",
+            "setVariableValue": "recovered"
+          }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "fell_through" },
+          "outputVariables": { "Variable": "StepErrHandled" }
+        },
+        {
+          "actionId": "flow.label",
+          "parameters": { "Name": "StepErrRecovered" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "On block error & Step OnError GoTo" },
+          "outputVariables": { "Variable": "CheckName" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "%BlockErrCaught%|%CapturedErr.Message.IsEmpty%|%StepErrHandled%" },
+          "outputVariables": { "Variable": "CheckActual" }
+        },
+        {
+          "actionId": "variables.set",
+          "parameters": { "Value": "yes|False|recovered" },
+          "outputVariables": { "Variable": "CheckExpected" }
+        },
+        {
+          "actionId": "flow.run_subflow",
+          "parameters": { "SubflowName": "AssertCheck" }
+        }
+      ]
+    }
+  ]
+}
