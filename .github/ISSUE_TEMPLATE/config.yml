@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Releases
+    url: https://macauto.patchcraft.dev/
+    about: MacAutomate documentation, action reference, and signed releases.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/cook0001/MacAutomate/security/advisories/new
+    about: Privately report security, Keychain, or script execution vulnerabilities.

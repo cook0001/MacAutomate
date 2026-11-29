@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a bug in MacAutomate, the Robin engine, or macautomate-cli
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of MacAutomate is affected?
+      options:
+        - Flow Designer / Console (SwiftUI App)
+        - Flow Execution Engine / Actions
+        - Robin Script Import / Export
+        - CLI (macautomate-cli) / LaunchAgent Daemon
+        - Browser / UI Element / Accessibility Automation
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: MacAutomate version, macOS version, and CPU architecture
+      placeholder: "e.g. v0.1.0, macOS 15.x (arm64 / x86_64)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include steps or a minimal `.robin` snippet that reproduces the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Execution logs or CLI output
+      description: Paste relevant output from the Execution Logs drawer or `macautomate-cli`. Redact any secrets or credentials.
+      render: text
