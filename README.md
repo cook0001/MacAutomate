@@ -63,7 +63,7 @@ macautomate-cli trigger-daemon
 
 ## Support
 
-Optional support is welcome via [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
+If MacAutomate is useful in your workflow, you can support the project on [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
 
 ## License
 
